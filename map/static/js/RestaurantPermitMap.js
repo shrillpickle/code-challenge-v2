@@ -55,25 +55,22 @@ export default function RestaurantPermitMap() {
 
 
   function getColor(percentageOfPermits) {
-    /**
-     * TODO: Use this function in setAreaInteraction to set a community 
-     * area's color using the communityAreaColors constant above
-     */
+    if (percentageOfPermits > 0.75) return communityAreaColors[3]
+    if (percentageOfPermits > 0.5) return communityAreaColors[2]
+    if (percentageOfPermits > 0.25) return communityAreaColors[1]
+    return communityAreaColors[0]
   }
 
   function setAreaInteraction(feature, layer) {
-    /**
-     * TODO: Use the methods below to:
-     * 1) Shade each community area according to what percentage of 
-     * permits were issued there in the selected year
-     * 2) On hover, display a popup with the community area's raw 
-     * permit count for the year
-     */
-    layer.setStyle()
-    layer.on("", () => {
-      layer.bindPopup("")
-      layer.openPopup()
-    })
+      const areaName = feature.properties.community
+      const areaData = currentYearData.find((area) => area.name === areaName)
+      const numPermits = areaData ? areaData.num_permits : 0
+      const percentageOfPermits = maxNumPermits > 0 ? numPermits / maxNumPermits : 0
+      layer.setStyle({ fillColor: getColor(percentageOfPermits), fillOpacity: 0.7, weight: 1, color: "#fff" })
+      layer.on("mouseover", () => {
+        layer.bindPopup(`${areaName}: ${numPermits} permits`)
+        layer.openPopup()
+      })
   }
 
   return (
